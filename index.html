@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>痕痛后台管理登录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        body {
+            background-color: #fff;
+            overflow-x: hidden;
+        }
+        /* 登录页样式 */
+        .login-header {
+            padding: 15px;
+            font-size: 18px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .login-content {
+            padding: 20px 15px;
+        }
+        .title-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+        }
+        .merchant-login {
+            font-size: 14px;
+            padding: 4px 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            color: #666;
+        }
+        .tab-bar {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        .tab {
+            font-size: 16px;
+            padding-bottom: 8px;
+            margin-right: 20px;
+            cursor: pointer;
+        }
+        .tab.active {
+            color: #1677ff;
+            border-bottom: 2px solid #1677ff;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .input-group input::placeholder {
+            color: #999;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #1677ff;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background-color 0.2s ease;
+        }
+        .login-btn:hover {
+            background-color: #0d66d0;
+        }
+        .link-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 20px;
+            font-size: 14px;
+        }
+        .link-bar a {
+            color: #1677ff;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        .link-bar a:hover {
+            color: #0d66d0;
+        }
+        .footer {
+            margin-top: 60px;
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+        }
+        .error-tip {
+            color: #ef4444;
+            font-size: 12px;
+            margin-bottom: 10px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* 监控系统样式 */
+        .monitor-container {
+            width: 100%;
+            min-height: 100vh;
+            padding: 10px;
+            display: none;
+            background-color: #f5f5f5;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+        }
+        .monitor-container.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .top-bar {
+            background-color: #1a1a2e;
+            color: #fff;
+            padding: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+        .card {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 
+                0 2px 4px rgba(0,0,0,0.05),
+                0 -1px 2px rgba(255,255,255,0.8) inset;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 4px 8px rgba(0,0,0,0.1),
+                0 -1px 2px rgba(255,255,255,0.8) inset;
+        }
+        .server-title {
+            font-size: 20px;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+        .server-desc {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+        .current-time {
+            font-size: 13px;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+        .run-time {
+            font-size: 14px;
+            color: #334155;
+        }
+        .run-time span {
+            color: #3b82f6;
+            font-weight: bold;
+            margin: 0 4px;
+        }
+        .menu-btn {
+            width: 30px;
+            height: 30px;
+            background-color: #3b82f6;
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            right: 25px;
+            top: 20px;
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .menu-btn:hover {
+            transform: rotate(90deg);
+        }
+        .resource-card {
+            position: relative;
+        }
+        .resource-card h2 {
+            font-size: 18px;
+            color: #1e293b;
+            display: inline-block;
+        }
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            margin-left: 8px;
+            box-shadow: 0 0 3px rgba(239, 68, 68, 0.5);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .connect-status {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            background-color: #ef4444;
+            color: #fff;
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            box-shadow: 0 1px 2px rgba(239, 68, 68, 0.3);
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+        .connect-status:hover {
+            background-color: #dc2626;
+            transform: scale(1.05);
+        }
+        .server-info {
+            font-size: 13px;
+            color: #334155;
+            margin: 8px 0;
+        }
+        .resource-item {
+            margin: 12px 0;
+        }
+        .resource-item label {
+            font-size: 13px;
+            color: #64748b;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .resource-item .value {
+            font-size: 16px;
+            color: #94a3b8;
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+        .resource-item:hover .value {
+            color: #3b82f6;
+        }
+        .resource-item .progress {
+            width: 100%;
+            height: 4px;
+            background-color: #e2e8f0;
+            border-radius: 2px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+        .resource-item .progress-bar {
+            height: 100%;
+            background-color: #3b82f6;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        /* CPU监控页面样式 */
+        .cpu-monitor-page {
+            width: 100%;
+            min-height: 100vh;
+            padding: 10px;
+            background-color: #f5f5f5;
+            display: none;
+            flex-direction: column;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            position: absolute;
+            top: 0;
+            right: 0;
+            z-index: 20;
+            transform: translateX(100%);
+        }
+        .cpu-monitor-page.active {
+            display: flex;
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .cpu-chart-container {
+            background: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .cpu-usage-text {
+            font-size: 36px;
+            font-weight: bold;
+            color: #3b82f6;
+            text-align: center;
+        }
+        .cpu-usage-desc {
+            font-size: 14px;
+            color: #64748b;
+            text-align: center;
+            margin-top: 5px;
+        }
+        .cpu-chart {
+            width: 100%;
+            max-width: 300px;
+            height: 200px;
+            margin: 20px 0;
+            position: relative;
+        }
+        .cpu-detail-item {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 300px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .cpu-detail-label {
+            color: #64748b;
+        }
+        .cpu-detail-value {
+            color: #334155;
+            font-weight: bold;
+        }
+        
+        /* 弹窗样式 */
+        .config-modal {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 85%;
+            max-width: 300px;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease, visibility 0.8s ease, transform 0.8s ease;
+            transform: translateY(20px);
+        }
+        .config-modal.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .config-content {
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 
+                0 8px 16px rgba(0,0,0,0.1),
+                0 -3px 6px rgba(255,255,255,0.2) inset;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .config-header {
+            background-color: rgba(59, 130, 246, 0.9);
+            color: #fff;
+            padding: 10px 12px;
+            font-size: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1) inset;
+        }
+        .config-close-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.8);
+            color: #3b82f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 
+                0 3px 6px rgba(0,0,0,0.1),
+                0 -2px 4px rgba(255,255,255,0.2) inset;
+            border: none;
+            transition: transform 0.2s ease;
+        }
+        .config-close-btn:hover {
+            transform: rotate(90deg);
+        }
+        .config-body {
+            padding: 15px 12px;
+        }
+        .config-item {
+            margin-bottom: 12px;
+        }
+        .config-item label {
+            font-size: 13px;
+            color: #64748b;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .config-item input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #1e293b;
+            box-shadow: 
+                0 3px 6px rgba(0,0,0,0.05) inset,
+                0 -2px 4px rgba(255,255,255,0.1) inset;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        .config-item input:focus {
+            border-color: #3b82f6;
+        }
+        .connect-btn {
+            width: 100%;
+            padding: 10px 0;
+            background-color: #22c55e;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 
+                0 4px 8px rgba(0,0,0,0.1),
+                0 -2px 4px rgba(255,255,255,0.2) inset;
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+        .connect-btn:hover {
+            transform: translateY(-2px);
+        }
+        .connect-btn:active {
+            box-shadow: 
+                0 2px 4px rgba(0,0,0,0.1) inset,
+                0 1px 2px rgba(255,255,255,0.1) inset;
+            transform: translateY(0);
+        }
+
+        /* 空白页面样式 */
+        .empty-page {
+            width: 100%;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 30;
+        }
+        .empty-page.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .empty-page h2 {
+            font-size: 24px;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+        .empty-page p {
+            font-size: 16px;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+        .empty-page button {
+            padding: 10px 20px;
+            background-color: #3b82f6;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .empty-page button:hover {
+            background-color: #2563eb;
+        }
+
+        /* 底部导航栏样式 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            display: flex;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            z-index: 999;
+            padding: 0 15px;
+            display: none;
+            
+            background-color: rgba(26, 26, 46, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #999999;
+            transition: color 0.3s ease;
+            text-decoration: none;
+        }
+        .nav-item.active {
+            color: #2D8CFF;
+        }
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 2px;
+        }
+
+        /* 过渡动画样式 */
+        .page-transition {
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+        .fade-out {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .fade-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 仿iOS弹窗样式 */
+        .ios-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 16px;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .ios-alert.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* CPU监控按钮样式 */
+        .monitor-buttons {
+            display: flex;
+            gap: 12px;
+            margin: 15px 0;
+            padding: 0 10px;
+        }
+
+        .monitor-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .monitor-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .monitor-btn:active {
+            transform: translateY(0);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div class="login-page page-transition" id="loginPage">
+        <div class="login-header">
+            <span>痕痛后台管理</span>
+        </div>
+        <div class="login-content">
+            <div class="title-bar">
+                <h1 class="title">欢迎使用痕痛后台管理</h1>
+                <span class="merchant-login">管理员登录</span>
+            </div>
+            <div class="tab-bar">
+                <div class="tab active">账号登录</div>
+            </div>
+            <div class="error-tip" id="errorTip">用户名或密码错误，请重新输入</div>
+            <div class="input-group">
+                <input type="text" id="username" placeholder="请输入用户名">
+            </div>
+            <div class="input-group">
+                <input type="password" id="password" placeholder="请输入密码">
+            </div>
+            <button class="login-btn" onclick="checkLogin()">立即登录</button>
+            <div class="link-bar">
+                <a href="#">忘记密码</a>
+                <a href="#">注册账号</a>
+            </div>
+            <div class="footer">
+                <p>Copyright © 痕痛后台管理 All Rights Reserved 沪ICP备2024054014号-24</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 监控系统页面 -->
+    <div class="monitor-container" id="monitorPage">
+        <div class="top-bar">
+            痕痛主服务器监控系统
+        </div>
+        <div class="card server-card" style="position: relative;">
+            <h2 class="server-title">主服务器</h2>
+            <p class="server-desc">稳定运行 · 高速响应 · 24小时售后 · 全方位防护</p>
+            <p class="current-time" id="currentTime">当前时间：0000-00-00 00:00:00</p>
+            <p class="run-time">已稳定运行：
+                <span id="mainYears">0</span> 年
+                <span id="mainDays">0</span> 天
+                <span id="mainMinutes">0</span> 分
+                <span id="mainSeconds">0</span> 秒
+            </p>
+            <div class="menu-btn">☰</div>
+        </div>
+        <div class="card resource-card">
+            <h2>主服务器状态</h2>
+            <span class="status-dot"></span>
+            <div class="connect-status" onclick="showConfigModal()">未连接</div>
+            <p class="server-info">IP地址：192.168.1.100 | 端口：8080</p>
+            <p class="server-info">地理位置：多地域智能调度节点 | 连接状态：未连接</p>
+            <div class="resource-item">
+                <label>CPU占用</label>
+                <div class="value">0%</div>
+                <div class="progress">
+                    <div class="progress-bar"></div>
+                </div>
+            </div>
+            <div class="resource-item">
+                <label>内存占用</label>
+                <div class="value">0%</div>
+                <div class="progress">
+                    <div class="progress-bar"></div>
+                </div>
+            </div>
+            <div class="resource-item">
+                <label>磁盘占用</label>
+                <div class="value">0%</div>
+                <div class="progress">
+                    <div class="progress-bar"></div>
+                </div>
+            </div>
+            <div class="resource-item">
+                <label>负载状态</label>
+                <div class="value">0%</div>
+                <div class="progress">
+                    <div class="progress-bar"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 副服务器卡片 -->
+        <div class="card server-card" style="position: relative;">
+            <h2 class="server-title">副服务器</h2>
+            <p class="server-desc">稳定运行 · 高速响应 · 24小时售后 · 全方位防护</p>
+            <p class="current-time" id="slaveCurrentTime">当前时间：0000-00-00 00:00:00</p>
+            <p class="run-time">已稳定运行：
+                <span id="slaveYears">0</span> 年
+                <span id="slaveDays">0</span> 天
+                <span id="slaveMinutes">0</span> 分
+                <span id="slaveSeconds">0</span> 秒
+            </p>
+            <div class="menu-btn">☰</div>
+        </div>
+        <div class="card resource-card">
+            <h2>副服务器状态</h2>
+            <span class="status-dot" id="slaveStatusDot"></span>
+            <div class="connect-status" id="slaveConnectStatus" onclick="showSlaveConfigModal()">未连接</div>
+            <p class="server-info">IP地址：183.420.1.108 | 端口：9080</p>
+            <p class="server-info">地理位置：多地域智能调度节点 | 连接状态：未连接</p>
+            <div class="resource-item">
+                <label>CPU占用</label>
+                <div class="value" id="slaveCpuValue">0%</div>
+                <div class="progress">
+                    <div class="progress-bar" id="slaveCpuBar"></div>
+                </div>
+            </div>
+            <div class="resource-item">
+                <label>内存占用</label>
+                <div class="value" id="slaveMemValue">0%</div>
+                <div class="progress">
+                    <div class="progress-bar" id="slaveMemBar"></div>
+                </div>
+            </div>
+            <div class="resource-item">
+                <label>磁盘占用</label>
+                <div class="value" id="slaveDiskValue">0%</div>
+                <div class="progress">
+                    <div class="progress-bar" id="slaveDiskBar"></div>
+                </div>
+            </div>
+            <div class="resource-item">
+                <label>负载状态</label>
+                <div class="value" id="slaveLoadValue">0%</div>
+                <div class="progress">
+                    <div class="progress-bar" id="slaveLoadBar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CPU监控页面 -->
+    <div class="cpu-monitor-page" id="cpuMonitorPage">
+        <div class="top-bar">
+            CPU实时监控
+        </div>
+        
+        <div class="monitor-buttons">
+            <button id="mainCpuBtn" class="monitor-btn">
+                <i class="fas fa-server"></i> 观察主服务器CPU
+            </button>
+            <button id="backupCpuBtn" class="monitor-btn">
+                <i class="fas fa-server"></i> 观察副服务器CPU
+            </button>
+        </div>
+        
+        <div class="cpu-chart-container">
+            <div class="cpu-usage-text" id="cpuUsageText">0%</div>
+            <div class="cpu-usage-desc">当前CPU使用率</div>
+            <div class="cpu-chart">
+                <svg width="100%" height="100%" viewBox="0 0 200 150">
+                    <circle cx="100" cy="75" r="50" fill="none" stroke="#e2e8f0" stroke-width="10"/>
+                    <circle cx="100" cy="75" r="50" fill="none" stroke="#3b82f6" stroke-width="10" stroke-dasharray="314" stroke-dashoffset="314" stroke-linecap="round" id="cpuCircle"/>
+                </svg>
+            </div>
+            <div class="cpu-detail-item">
+                <span class="cpu-detail-label">核心数：</span>
+                <span class="cpu-detail-value" id="cpuCoreCount">8核</span>
+            </div>
+            <div class="cpu-detail-item">
+                <span class="cpu-detail-label">主频：</span>
+                <span class="cpu-detail-value" id="cpuFrequency">3.2GHz</span>
+            </div>
+            <div class="cpu-detail-item">
+                <span class="cpu-detail-label">温度：</span>
+                <span class="cpu-detail-value" id="cpuTemp">42°C</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 空白页面（我的页面） -->
+    <div class="empty-page" id="emptyPage">
+        <h2>个人中心</h2>
+        <p>此页面正在建设中，敬请期待！</p>
+        <button onclick="navigate('monitorPage')">返回首页</button>
+    </div>
+
+    <!-- 主服务器连接配置弹窗 -->
+    <div class="config-modal" id="configModal">
+        <div class="config-content">
+            <div class="config-header">
+                <span>主服务器连接配置</span>
+                <button class="config-close-btn" onclick="hideConfigModal()">×</button>
+            </div>
+            <div class="config-body">
+                <div class="config-item">
+                    <label>服务器地址</label>
+                    <input type="text" value="192.168.1.100">
+                </div>
+                <div class="config-item">
+                    <label>服务器端口</label>
+                    <input type="text" value="8080">
+                </div>
+                <div class="config-item">
+                    <label>接口路径（可选）</label>
+                    <input type="text" value="/api/monitor">
+                </div>
+                <button class="connect-btn" onclick="connectServer()">连接主服务器</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 副服务器连接配置弹窗 -->
+    <div class="config-modal" id="slaveConfigModal">
+        <div class="config-content">
+            <div class="config-header">
+                <span>副服务器连接配置</span>
+                <button class="config-close-btn" onclick="hideSlaveConfigModal()">×</button>
+            </div>
+            <div class="config-body">
+                <div class="config-item">
+                    <label>服务器地址</label>
+                    <input type="text" value="183.420.1.108">
+                </div>
+                <div class="config-item">
+                    <label>服务器端口</label>
+                    <input type="text" value="9080">
+                </div>
+                <div class="config-item">
+                    <label>接口路径（可选）</label>
+                    <input type="text" value="/api/monitor">
+                </div>
+                <button class="connect-btn" onclick="connectSlaveServer()">连接副服务器</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部导航栏 -->
+    <nav class="bottom-nav" id="bottomNav">
+        <a href="#monitorPage" class="nav-item active" onclick="navigate('monitorPage')">
+            <div class="nav-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 3L2 12H5V20H19V12H22L12 3Z" fill="#2D8CFF"/>
+                </svg>
+            </div>
+            <span>首页</span>
+        </a>
+        <a href="#cpuMonitorPage" class="nav-item" onclick="navigate('cpuMonitorPage')">
+            <div class="nav-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" fill="#374151" filter="drop-shadow(0 0 8px rgba(249, 115, 22, 0.5))"/>
+                    <path d="M8 8H10V10H8V8ZM14 8H16V10H14V8ZM8 14H10V16H8V14ZM14 14H16V16H14V14ZM10 10H14V14H10V10Z" fill="#F97316"/>
+                </svg>
+            </div>
+            <span>CPU监控</span>
+        </a>
+        <a href="#emptyPage" class="nav-item" onclick="navigate('emptyPage')">
+            <div class="nav-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 12C14.2091 12 16 10.2091 16 8C16 5.79086 14.2091 4 12 4C9.79086 4 8 5.79086 8 8C8 10.2091 9.79086 12 12 12Z" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 14C16.4183 14 20 17.5817 20 22H4C4 17.5817 7.58172 14 12 14Z" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <span>我的</span>
+        </a>
+    </nav>
+
+    <!-- 仿iOS弹窗 -->
+    <div class="ios-alert" id="connectionAlert">
+        正在连接
+    </div>
+
+    <script>
+        let isConnected = false;
+        let isSlaveConnected = false;
+        let resourceUpdateInterval;
+        let slaveResourceUpdateInterval;
+        let currentMonitorTarget = "main";
+
+        // 登录验证 - 简化版
+        function checkLogin() {
+            const loginPage = document.getElementById('loginPage');
+            const monitorPage = document.getElementById('monitorPage');
+            const bottomNav = document.getElementById('bottomNav');
+
+            // 添加淡出动画
+            loginPage.classList.add('fade-out');
+            
+            // 动画结束后切换页面
+            setTimeout(() => {
+                loginPage.style.display = 'none';
+                monitorPage.classList.add('active');
+                bottomNav.style.display = 'flex';
+                
+                // 启动实时更新
+                startRealTimeUpdates();
+            }, 600);
+        }
+
+        // 监控页时间更新
+        function startRealTimeUpdates() {
+            // 更新当前时间
+            function updateCurrentTime() {
+                const now = new Date();
+                const timeStr = now.toLocaleString('zh-CN', { 
+                    year: 'numeric', 
+                    month: '2-digit', 
+                    day: '2-digit', 
+                    hour: '2-digit', 
+                    minute: '2-digit', 
+                    second: '2-digit' 
+                }).replace(/\//g, '-');
+                
+                document.getElementById('currentTime').textContent = `当前时间：${timeStr}`;
+                document.getElementById('slaveCurrentTime').textContent = `当前时间：${timeStr}`;
+            }
+
+            // 更新运行时间
+            function updateRunTime() {
+                // 主服务器
+                const mainSeconds = parseInt(document.getElementById('mainSeconds').textContent);
+                document.getElementById('mainSeconds').textContent = (mainSeconds + 1) % 60;
+                
+                if (mainSeconds + 1 >= 60) {
+                    const mainMinutes = parseInt(document.getElementById('mainMinutes').textContent);
+                    document.getElementById('mainMinutes').textContent = (mainMinutes + 1) % 60;
+                    
+                    if (mainMinutes + 1 >= 60) {
+                        const mainDays = parseInt(document.getElementById('mainDays').textContent);
+                        document.getElementById('mainDays').textContent = (mainDays + 1) % 365;
+                        
+                        if (mainDays + 1 >= 365) {
+                            const mainYears = parseInt(document.getElementById('mainYears').textContent);
+                            document.getElementById('mainYears').textContent = mainYears + 1;
+                        }
+                    }
+                }
+
+                // 副服务器
+                const slaveSeconds = parseInt(document.getElementById('slaveSeconds').textContent);
+                document.getElementById('slaveSeconds').textContent = (slaveSeconds + 1) % 60;
+                
+                if (slaveSeconds + 1 >= 60) {
+                    const slaveMinutes = parseInt(document.getElementById('slaveMinutes').textContent);
+                    document.getElementById('slaveMinutes').textContent = (slaveMinutes + 1) % 60;
+                    
+                    if (slaveMinutes + 1 >= 60) {
+                        const slaveDays = parseInt(document.getElementById('slaveDays').textContent);
+                        document.getElementById('slaveDays').textContent = (slaveDays + 1) % 365;
+                        
+                        if (slaveDays + 1 >= 365) {
+                            const slaveYears = parseInt(document.getElementById('slaveYears').textContent);
+                            document.getElementById('slaveYears').textContent = slaveYears + 1;
+                        }
+                    }
+                }
+            }
+
+            // 初始化
+            updateCurrentTime();
+            updateRunTime();
+            
+            // 每秒更新
+            setInterval(() => {
+                updateCurrentTime();
+                updateRunTime();
+            }, 1000);
+        }
+
+        // 弹窗控制
+        function showConfigModal() {
+            document.getElementById('configModal').classList.add('show');
+        }
+
+        function hideConfigModal() {
+            document.getElementById('configModal').classList.remove('show');
+        }
+
+        function showSlaveConfigModal() {
+            document.getElementById('slaveConfigModal').classList.add('show');
+        }
+
+        function hideSlaveConfigModal() {
+            document.getElementById('slaveConfigModal').classList.remove('show');
+        }
+
+        // 连接主服务器
+        function connectServer() {
+            const alert = document.getElementById('connectionAlert');
+            alert.textContent = '正在连接主服务器...';
+            alert.classList.add('show');
+
+            setTimeout(() => {
+                isConnected = true;
+                document.querySelector('.resource-card .connect-status').textContent = '已连接';
+                document.querySelector('.resource-card .connect-status').style.backgroundColor = '#22c55e';
+                document.querySelector('.resource-card .status-dot').style.backgroundColor = '#22c55e';
+                document.querySelector('.resource-card .status-dot').style.boxShadow = '0 0 3px rgba(34, 197, 94, 0.5)';
+                document.querySelectorAll('.resource-card .server-info')[1].textContent = '地理位置：多地域智能调度节点 | 连接状态：已连接';
+
+                hideConfigModal();
+                alert.classList.remove('show');
+
+                startResourceUpdates();
+            }, 2000);
+        }
+
+        // 连接副服务器
+        function connectSlaveServer() {
+            const alert = document.getElementById('connectionAlert');
+            alert.textContent = '正在连接副服务器...';
+            alert.classList.add('show');
+
+            setTimeout(() => {
+                isSlaveConnected = true;
+                document.getElementById('slaveConnectStatus').textContent = '已连接';
+                document.getElementById('slaveConnectStatus').style.backgroundColor = '#22c55e';
+                document.getElementById('slaveStatusDot').style.backgroundColor = '#22c55e';
+                document.getElementById('slaveStatusDot').style.boxShadow = '0 0 3px rgba(34, 197, 94, 0.5)';
+                document.querySelectorAll('.resource-card')[1].querySelectorAll('.server-info')[1].textContent = '地理位置：多地域智能调度节点 | 连接状态：已连接';
+
+                hideSlaveConfigModal();
+                alert.classList.remove('show');
+
+                startSlaveResourceUpdates();
+            }, 2000);
+        }
+
+        // 主服务器资源更新
+        function startResourceUpdates() {
+            if (resourceUpdateInterval) {
+                clearInterval(resourceUpdateInterval);
+            }
+
+            resourceUpdateInterval = setInterval(() => {
+                // CPU占用
+                const cpuUsage = Math.floor(Math.random() * 26) + 5;
+                document.querySelectorAll('.resource-card')[0].querySelector('.value').textContent = `${cpuUsage}%`;
+                document.querySelectorAll('.resource-card')[0].querySelector('.progress-bar').style.width = `${cpuUsage}%`;
+
+                // 内存占用
+                const memUsage = Math.floor(Math.random() * 41) + 20;
+                document.querySelectorAll('.resource-card')[0].querySelectorAll('.value')[1].textContent = `${memUsage}%`;
+                document.querySelectorAll('.resource-card')[0].querySelectorAll('.progress-bar')[1].style.width = `${memUsage}%`;
+
+                // 磁盘占用
+                const diskUsage = Math.floor(Math.random() * 41) + 30;
+                document.querySelectorAll('.resource-card')[0].querySelectorAll('.value')[2].textContent = `${diskUsage}%`;
+                document.querySelectorAll('.resource-card')[0].querySelectorAll('.progress-bar')[2].style.width = `${diskUsage}%`;
+
+                // 负载状态
+                const loadUsage = Math.floor(Math.random() * 31) + 10;
+                document.querySelectorAll('.resource-card')[0].querySelectorAll('.value')[3].textContent = `${loadUsage}%`;
+                document.querySelectorAll('.resource-card')[0].querySelectorAll('.progress-bar')[3].style.width = `${loadUsage}%`;
+
+                if (currentMonitorTarget === "main") {
+                    updateCpuMonitorPage(cpuUsage);
+                }
+            }, 1000);
+        }
+
+        // 副服务器资源更新
+        function startSlaveResourceUpdates() {
+            if (slaveResourceUpdateInterval) {
+                clearInterval(slaveResourceUpdateInterval);
+            }
+
+            slaveResourceUpdateInterval = setInterval(() => {
+                // CPU占用
+                const cpuUsage = Math.floor(Math.random() * 28) + 8;
+                document.getElementById('slaveCpuValue').textContent = `${cpuUsage}%`;
+                document.getElementById('slaveCpuBar').style.width = `${cpuUsage}%`;
+
+                // 内存占用
+                const memUsage = Math.floor(Math.random() * 41) + 25;
+                document.getElementById('slaveMemValue').textContent = `${memUsage}%`;
+                document.getElementById('slaveMemBar').style.width = `${memUsage}%`;
+
+                // 磁盘占用
+                const diskUsage = Math.floor(Math.random() * 41) + 35;
+                document.getElementById('slaveDiskValue').textContent = `${diskUsage}%`;
+                document.getElementById('slaveDiskBar').style.width = `${diskUsage}%`;
+
+                // 负载状态
+                const loadUsage = Math.floor(Math.random() * 31) + 15;
+                document.getElementById('slaveLoadValue').textContent = `${loadUsage}%`;
+                document.getElementById('slaveLoadBar').style.width = `${loadUsage}%`;
+
+                if (currentMonitorTarget === "slave") {
+                    updateCpuMonitorPage(cpuUsage);
+                }
+            }, 1000);
+        }
+
+        // 更新CPU监控页面
+        function updateCpuMonitorPage(usage) {
+            document.getElementById('cpuUsageText').textContent = `${usage}%`;
+            
+            // 更新环形图
+            const circle = document.getElementById('cpuCircle');
+            const circumference = 2 * Math.PI * 50;
+            const offset = circumference - (usage / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+
+            // 更新温度
+            const temp = Math.floor(Math.random() * 21) + 40;
+            document.getElementById('cpuTemp').textContent = `${temp}°C`;
+        }
+
+        // 页面导航
+        function navigate(pageId) {
+            // 隐藏所有页面
+            document.getElementById('monitorPage').classList.remove('active');
+            document.getElementById('cpuMonitorPage').classList.remove('active');
+            document.getElementById('emptyPage').classList.remove('active');
+            
+            // 显示目标页面
+            document.getElementById(pageId).classList.add('active');
+            
+            // 更新导航栏
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`.nav-item[href="#${pageId}"]`).classList.add('active');
+        }
+
+        // CPU监控目标切换
+        document.getElementById('mainCpuBtn').addEventListener('click', () => {
+            currentMonitorTarget = "main";
+            if (isConnected) {
+                const cpuUsage = parseInt(document.querySelectorAll('.resource-card')[0].querySelector('.value').textContent);
+                updateCpuMonitorPage(cpuUsage);
+            }
+        });
+
+        document.getElementById('backupCpuBtn').addEventListener('click', () => {
+            currentMonitorTarget = "slave";
+            if (isSlaveConnected) {
+                const cpuUsage = parseInt(document.getElementById('slaveCpuValue').textContent);
+                updateCpuMonitorPage(cpuUsage);
+            }
+        });
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 确保登录页面可见
+            document.getElementById('loginPage').style.display = 'block';
+        });
+    </script>
+</body>
+</html>
